@@ -11,11 +11,12 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { API_URL, errorMessage } from '../../core/api';
 import { FoodApiService } from '../../core/food-api.service';
-import { Category, Food, Ingredient, SaveFood } from '../../core/models';
+import { Category, Food, FoodScope, Ingredient, SaveFood } from '../../core/models';
 
 type CalorieMode = 'none' | 'manual' | 'ingredients';
 
 // ใช้ทั้งหน้าเพิ่มเมนู (ไม่มี id) และหน้าแก้ไขเมนู (มี id จาก URL)
+// scope มาจาก data ใน app.routes.ts บอกว่าเป็นเมนูส่วนตัวหรือเมนูระบบ
 @Component({
   selector: 'app-food-form',
   imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
@@ -28,7 +29,8 @@ export class FoodForm {
   private fb = inject(NonNullableFormBuilder);
 
   readonly id = input<string>();
-  protected listPath = '/my-foods';
+  readonly scope = input<FoodScope>('mine');
+  protected listPath = computed(() => (this.scope() === 'system' ? '/admin' : '/my-foods'));
 
   protected categories = httpResource<Category[]>(() => `${API_URL}/categories`);
   protected ingredients = httpResource<Ingredient[]>(() => `${API_URL}/ingredients`);
@@ -50,6 +52,8 @@ export class FoodForm {
     protein: new FormControl<number | null>(null),
     carbohydrates: new FormControl<number | null>(null),
     fat: new FormControl<number | null>(null),
+    sourceName: '',
+    sourceUrl: '',
     ingredients: this.fb.array([this.createIngredientRow()]),
   });
 
@@ -91,10 +95,12 @@ export class FoodForm {
     this.saving.set(true);
     this.error.set('');
     const id = this.id();
-    const request = id ? this.api.update(id, body) : this.api.create(body);
+    const request = id
+      ? this.api.update(this.scope(), id, body)
+      : this.api.create(this.scope(), body);
 
     request.subscribe({
-      next: () => void this.router.navigate([this.listPath]),
+      next: () => void this.router.navigate([this.listPath()]),
       error: (error: unknown) => {
         this.error.set(errorMessage(error));
         this.saving.set(false);
@@ -125,6 +131,8 @@ export class FoodForm {
       protein: nutrition?.protein ?? null,
       carbohydrates: nutrition?.carbohydrates ?? null,
       fat: nutrition?.fat ?? null,
+      sourceName: nutrition?.sourceName ?? '',
+      sourceUrl: nutrition?.sourceUrl ?? '',
     });
 
     if (fromIngredients) {
@@ -166,6 +174,8 @@ export class FoodForm {
             protein: value.protein,
             carbohydrates: value.carbohydrates,
             fat: value.fat,
+            sourceName: value.sourceName || null,
+            sourceUrl: value.sourceUrl || null,
           }
         : null,
       ingredients: ingredients.map((row) => ({

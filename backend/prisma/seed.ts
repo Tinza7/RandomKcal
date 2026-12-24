@@ -7,7 +7,7 @@ import { categories, ingredients } from './seed-data.js';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-// รันซ้ำได้: ถ้ามีข้อมูลอยู่แล้วจะอัปเดต ไม่ลบทิ้ง เพราะเมนูอาจถูกอ้างอิงในประวัติการสุ่ม
+// รันซ้ำได้: เติมเฉพาะส่วนที่ขาด เมนูที่มีโภชนาการแล้วจะไม่ถูกแตะ เพื่อไม่ให้ทับสิ่งที่แอดมินแก้ไว้
 async function main() {
   for (const data of ingredients) {
     await prisma.ingredient.upsert({
@@ -48,16 +48,16 @@ async function main() {
       const data = { ...food, categoryId: category.id };
       const existing = await prisma.food.findFirst({
         where: { name: food.name, ownerUserId: null },
+        include: { nutrition: true },
       });
+      if (existing?.nutrition) continue;
 
       if (existing) {
         await prisma.food.update({
           where: { id: existing.id },
           data: {
             ...data,
-            nutrition: {
-              upsert: { create: nutritionData, update: nutritionData },
-            },
+            nutrition: { create: nutritionData },
             ingredients: { deleteMany: {}, create: recipeData },
           },
         });

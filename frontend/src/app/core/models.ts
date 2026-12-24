@@ -59,6 +59,9 @@ export interface RandomFilters {
   excludeId?: string;
 }
 
+// mine = เมนูส่วนตัว, system = เมนูระบบ (เฉพาะแอดมิน)
+export type FoodScope = 'mine' | 'system';
+
 // ข้อมูลที่ส่งตอนสร้าง/แก้ไขเมนู ถ้ามี ingredients ระบบจะคำนวณแคลอรี่ให้
 export interface SaveFood {
   name: string;
@@ -67,6 +70,6 @@ export interface SaveFood {
   imageUrl: string | null;
   preparationTime: number | null;
   servingSize: string | null;
-  nutrition: Pick<Nutrition, 'calories' | 'protein' | 'carbohydrates' | 'fat'> | null;
+  nutrition: Omit<Nutrition, 'calculationMethod'> | null;
   ingredients: { ingredientId: string; quantity: number }[];
 }

@@ -10,6 +10,9 @@
       <a routerLink="/favorites" routerLinkActive="active">เมนูโปรด</a>
     }
     <a routerLink="/history" routerLinkActive="active">ประวัติ</a>
+    @if (auth.isAdmin()) {
+      <a routerLink="/admin" routerLinkActive="active">จัดการระบบ</a>
+    }
   </nav>
 
   <div class="account">

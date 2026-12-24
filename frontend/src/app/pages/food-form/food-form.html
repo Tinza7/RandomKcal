@@ -81,6 +81,23 @@
             <input type="number" formControlName="fat" min="0" max="10000" step="any" />
           </label>
         </div>
+        @if (scope() === 'system') {
+          <div class="pair">
+            <label class="field">
+              <span>แหล่งข้อมูล (ไม่บังคับ)</span>
+              <input formControlName="sourceName" maxlength="200" />
+            </label>
+            <label class="field">
+              <span>ลิงก์แหล่งข้อมูล (ไม่บังคับ)</span>
+              <input
+                type="url"
+                formControlName="sourceUrl"
+                maxlength="2000"
+                placeholder="https://"
+              />
+            </label>
+          </div>
+        }
       }
       @case ('ingredients') {
         <div formArrayName="ingredients" class="ingredients">
@@ -121,7 +138,7 @@
 
     <div class="actions">
       <button class="button primary" [disabled]="saving()">บันทึกเมนู</button>
-      <a [routerLink]="listPath">ยกเลิก</a>
+      <a [routerLink]="listPath()">ยกเลิก</a>
     </div>
   </form>
 }

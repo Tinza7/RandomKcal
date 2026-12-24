@@ -62,7 +62,7 @@ export class MyFoods {
     if (!confirm(`ลบ "${food.name}" ออกจากเมนูของฉัน?`)) return;
 
     this.error.set('');
-    this.api.remove(food.id).subscribe({
+    this.api.remove('mine', food.id).subscribe({
       next: () => this.foods.reload(),
       error: (error: unknown) => this.error.set(errorMessage(error)),
     });

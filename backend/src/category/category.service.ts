@@ -11,7 +11,9 @@ import { SaveCategoryDto } from './category.schema.js';
 const KNOWN_ERRORS: Record<string, () => Error> = {
   P2002: () => new ConflictException('มีหมวดชื่อนี้อยู่แล้ว'),
   P2003: () =>
-    new ConflictException('ลบไม่ได้ เพราะยังมีเมนูที่ใช้หมวดนี้อยู่'),
+    new ConflictException(
+      'ลบไม่ได้ เพราะมีเมนูใช้หมวดนี้อยู่ (นับรวมเมนูส่วนตัวของผู้ใช้และเมนูที่ลบไปแล้ว)',
+    ),
   P2025: () => new NotFoundException('ไม่พบหมวดนี้'),
 };
 

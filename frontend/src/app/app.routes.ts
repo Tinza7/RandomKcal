@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth.guard';
+import { adminGuard, authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -50,6 +50,29 @@ export const routes: Routes = [
       {
         path: ':id/edit',
         title: 'แก้ไขเมนู | RandomKcal',
+        loadComponent: () => import('./pages/food-form/food-form').then((m) => m.FoodForm),
+      },
+    ],
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    children: [
+      {
+        path: '',
+        title: 'จัดการระบบ | RandomKcal',
+        loadComponent: () => import('./pages/admin/admin').then((m) => m.Admin),
+      },
+      {
+        path: 'foods/new',
+        title: 'เพิ่มเมนูระบบ | RandomKcal',
+        data: { scope: 'system' },
+        loadComponent: () => import('./pages/food-form/food-form').then((m) => m.FoodForm),
+      },
+      {
+        path: 'foods/:id/edit',
+        title: 'แก้ไขเมนูระบบ | RandomKcal',
+        data: { scope: 'system' },
         loadComponent: () => import('./pages/food-form/food-form').then((m) => m.FoodForm),
       },
     ],
