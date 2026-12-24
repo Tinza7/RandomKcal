@@ -1,0 +1,103 @@
+<h1>มื้อนี้กินอะไรดี</h1>
+
+<div class="desk">
+  <section class="slip" aria-label="สุ่มเมนู">
+    <form ngNativeValidate (ngSubmit)="draw()">
+      <label class="line">
+        <span>หมวด</span>
+        <select name="category" [(ngModel)]="categoryId">
+          <option value="">ทุกหมวด</option>
+          @if (categories.hasValue()) {
+            @for (category of categories.value(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          }
+        </select>
+      </label>
+
+      <label class="line">
+        <span>ไม่เกิน (kcal)</span>
+        <input
+          type="number"
+          name="maxCalories"
+          min="1"
+          max="10000"
+          step="1"
+          inputmode="numeric"
+          placeholder="ไม่จำกัด"
+          [(ngModel)]="maxCalories"
+        />
+      </label>
+
+      @if (auth.user()) {
+        <label class="line">
+          <span>สุ่มจาก</span>
+          <select name="source" [(ngModel)]="source">
+            <option value="">เมนูระบบและเมนูของฉัน</option>
+            <option value="SYSTEM">เมนูระบบเท่านั้น</option>
+            <option value="PERSONAL">เมนูของฉันเท่านั้น</option>
+          </select>
+        </label>
+      }
+
+      <div class="order" aria-live="polite">
+        <div class="heading">
+          <span>รายการ</span>
+          <span>kcal</span>
+        </div>
+        <div class="result" [class.waiting]="loading()">
+          @if (food(); as f) {
+            <!-- track ด้วย id เพื่อให้เล่นท่าเขียนใหม่ทุกครั้งที่ได้เมนูใหม่ -->
+            @for (item of [f]; track item.id) {
+              <p class="dish">{{ item.name }}</p>
+              <p class="kcal">
+                {{ item.nutrition ? (item.nutrition.calories | number: '1.0-0') : 'ไม่ระบุ' }}
+              </p>
+            }
+          } @else {
+            <p class="empty">กดปุ่มข้างล่าง แล้วเมนูจะขึ้นตรงนี้</p>
+            <p></p>
+          }
+        </div>
+        <p class="caption">
+          @if (food(); as f) {
+            <span>{{ f.sourceType === 'PERSONAL' ? 'เมนูของคุณ' : f.category.name }}</span>
+            @if (f.servingSize) {
+              <span>{{ f.servingSize }}</span>
+            }
+          }
+        </p>
+      </div>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <button class="button primary draw" [disabled]="loading()">
+        {{ loading() ? 'กำลังสุ่ม' : food() ? 'สุ่มใหม่' : 'สุ่มเมนู' }}
+      </button>
+
+      @if (food(); as f) {
+        <div class="actions">
+          <a class="button" [routerLink]="['/foods', f.id]">ดูรายละเอียด</a>
+          <app-favorite-button [food]="f" />
+        </div>
+      }
+    </form>
+  </section>
+
+  @if (recent().length) {
+    <aside class="slip copy">
+      <h2>สุ่มไปก่อนหน้านี้</h2>
+      <ul class="orders">
+        @for (item of recent(); track item.id) {
+          <li>
+            <span class="dish">{{ item.food.name }}</span>
+            <span class="kcal">{{ item.food.calories | number: '1.0-0' }}</span>
+          </li>
+        }
+      </ul>
+      <p class="more"><a routerLink="/history">ดูประวัติทั้งหมด</a></p>
+    </aside>
+  }
+</div>

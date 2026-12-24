@@ -1,0 +1,67 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.75rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--stool);
+  text-decoration: none;
+}
+
+nav,
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+}
+
+.account {
+  margin-left: auto;
+}
+
+nav a,
+.account a {
+  padding: 0.35rem 0;
+  color: var(--ink);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+nav a.active {
+  font-weight: 600;
+  box-shadow: 0 3px 0 var(--stool);
+  text-decoration: none;
+}
+
+.name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+@media (max-width: 40rem) {
+  nav {
+    order: 3;
+    width: 100%;
+  }
+}

@@ -1,0 +1,70 @@
+<h1>จัดการระบบ</h1>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<div class="columns">
+  <section class="slip">
+    <div class="title">
+      <h2>เมนูระบบ</h2>
+      <a class="button primary" routerLink="/admin/foods/new">เพิ่มเมนู</a>
+    </div>
+
+    @if (foods.error()) {
+      <p class="error" role="alert">{{ errorMessage(foods.error()) }}</p>
+    } @else if (foods.hasValue()) {
+      <ul class="orders">
+        @for (food of foods.value(); track food.id) {
+          <li>
+            <a class="dish" [routerLink]="['/foods', food.id]">{{ food.name }}</a>
+            <span class="kcal">{{ food.nutrition?.calories | number: '1.0-0' }}</span>
+            <span class="note actions">
+              {{ food.category.name }}
+              <a [routerLink]="['/admin/foods', food.id, 'edit']">แก้ไข</a>
+              <button type="button" class="link" (click)="removeFood(food)">ลบ</button>
+            </span>
+          </li>
+        } @empty {
+          <li><span>ยังไม่มีเมนูระบบ เพิ่มเมนูแรกเพื่อให้ผู้ใช้เริ่มสุ่มได้</span></li>
+        }
+      </ul>
+    } @else {
+      <p>กำลังโหลด</p>
+    }
+  </section>
+
+  <section class="slip">
+    <h2>หมวด</h2>
+
+    @if (categories.error()) {
+      <p class="error" role="alert">{{ errorMessage(categories.error()) }}</p>
+    } @else if (categories.hasValue()) {
+      <ul class="orders">
+        @for (category of categories.value(); track category.id) {
+          <li>
+            <span>{{ category.name }}</span>
+            <span class="actions">
+              <button type="button" class="link" (click)="renameCategory(category)">
+                เปลี่ยนชื่อ
+              </button>
+              <button type="button" class="link" (click)="removeCategory(category)">ลบ</button>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+
+    <form class="add" ngNativeValidate (ngSubmit)="addCategory()">
+      <input
+        name="newCategory"
+        aria-label="ชื่อหมวดใหม่"
+        placeholder="ชื่อหมวดใหม่"
+        maxlength="50"
+        required
+        [(ngModel)]="newCategory"
+      />
+      <button class="button">เพิ่มหมวด</button>
+    </form>
+  </section>
+</div>

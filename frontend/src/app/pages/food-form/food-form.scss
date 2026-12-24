@@ -1,0 +1,30 @@
+.slip {
+  max-width: 40rem;
+}
+
+.pair,
+.amounts {
+  display: grid;
+  gap: 1rem;
+  align-items: end;
+}
+
+.pair {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.amounts {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.ingredients {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+  gap: 0.75rem;
+  align-items: center;
+}

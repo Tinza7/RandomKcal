@@ -4,6 +4,7 @@ import { FoodController } from './food.controller.js';
 
 @Module({
   providers: [FoodService],
-  controllers: [FoodController]
+  controllers: [FoodController],
+  exports: [FoodService],
 })
 export class FoodModule {}

@@ -6,5 +6,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // ทุกไฟล์ใช้ Database เดียวกัน จึงรันทีละไฟล์
+    fileParallelism: false,
   },
 });

@@ -13,6 +13,37 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
+// ที่มาของตัวเลขแคลอรี่
+enum CalculationMethod {
+  SYSTEM // ข้อมูลมาตรฐานจากระบบ
+  MANUAL // ผู้ใช้กรอกเอง
+  INGREDIENT // คำนวณจากวัตถุดิบ
+}
+
+enum FoodSourceType {
+  SYSTEM
+  PERSONAL
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  foods           Food[]
+  favorites       Favorite[]
+  randomHistories RandomHistory[]
+}
+
 model Category {
   id          String   @id @default(uuid())
   name        String   @unique
@@ -20,7 +51,8 @@ model Category {
   imageUrl    String?
   createdAt   DateTime @default(now())
 
-  foods Food[]
+  foods           Food[]
+  randomHistories RandomHistory[]
 }
 
 model Food {
@@ -30,14 +62,102 @@ model Food {
   imageUrl        String?
   preparationTime Int?
   servingSize     String?
-  isActive        Boolean  @default(true)
-  ownerUserId     String?
+  isActive        Boolean  @default(true) // false = ถูกลบแล้ว (Soft Delete)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
 
+  // null = System Food, มีค่า = Personal Food ของผู้ใช้คนนั้น
+  ownerUserId String?
+  owner       User?   @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  nutrition       FoodNutrition?
+  ingredients     FoodIngredient[]
+  favorites       Favorite[]
+  randomHistories RandomHistory[]
+
   @@index([categoryId])
   @@index([ownerUserId])
+}
+
+model FoodNutrition {
+  id                 String            @id @default(uuid())
+  calories           Decimal           @db.Decimal(8, 2)
+  protein            Decimal?          @db.Decimal(8, 2)
+  carbohydrates      Decimal?          @db.Decimal(8, 2)
+  fat                Decimal?          @db.Decimal(8, 2)
+  calculationMethod  CalculationMethod
+  sourceName         String?
+  sourceUrl          String?
+  servingDescription String?
+  updatedAt          DateTime          @updatedAt
+
+  foodId String @unique
+  food   Food   @relation(fields: [foodId], references: [id], onDelete: Cascade)
+}
+
+model Ingredient {
+  id                   String  @id @default(uuid())
+  name                 String  @unique
+  caloriesPer100g      Decimal @db.Decimal(8, 2)
+  proteinPer100g       Decimal @db.Decimal(8, 2)
+  carbohydratesPer100g Decimal @db.Decimal(8, 2)
+  fatPer100g           Decimal @db.Decimal(8, 2)
+  sourceName           String?
+  sourceUrl            String?
+
+  foods FoodIngredient[]
+}
+
+model FoodIngredient {
+  id       String  @id @default(uuid())
+  quantity Decimal @db.Decimal(8, 2)
+  unit     String  @default("g")
+
+  foodId String
+  food   Food   @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  // Restrict = ห้ามลบวัตถุดิบที่มีเมนูใช้อยู่
+  ingredientId String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([foodId, ingredientId])
+  @@index([ingredientId])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  foodId String
+  food   Food   @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, foodId])
+  @@index([foodId])
+}
+
+model RandomHistory {
+  id             String         @id @default(uuid())
+  sourceType     FoodSourceType // เมนูที่สุ่มได้เป็นเมนูระบบหรือเมนูส่วนตัว
+  caloriesFilter Int? // เงื่อนไข "ไม่เกินกี่ kcal" ที่ใช้ตอนสุ่ม
+  createdAt      DateTime       @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // NoAction = ลบเมนูที่มีอยู่ในประวัติไม่ได้ แต่ยังลบ User (ซึ่งลบทั้งเมนูและประวัติ) ได้
+  foodId String
+  food   Food   @relation(fields: [foodId], references: [id], onDelete: NoAction)
+
+  // หมวดที่เลือกตอนสุ่ม (null = ทุกหมวด)
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([foodId])
 }

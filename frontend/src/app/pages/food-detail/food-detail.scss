@@ -1,0 +1,40 @@
+.slip {
+  max-width: 40rem;
+}
+
+h1 {
+  margin: 0;
+  color: var(--pen);
+  font-family: var(--hand);
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+img {
+  display: block;
+  margin-top: 1rem;
+  max-height: 22rem;
+}
+
+.description {
+  margin-top: 1rem;
+  white-space: pre-line;
+}
+
+.orders {
+  margin-top: 0.75rem;
+}
+
+.source {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+h2 {
+  margin-top: 1.75rem;
+}
+
+.actions {
+  margin-top: 1.75rem;
+}
