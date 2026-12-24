@@ -1,0 +1,126 @@
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 36rem) minmax(0, 20rem);
+  gap: 2rem;
+  align-items: start;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+
+  > span {
+    font-weight: 600;
+  }
+}
+
+/* ส่วนที่เหมือนใบสั่งจริง: เส้นบรรทัด + เส้นตั้งคั่นช่องตัวเลข */
+.order {
+  --column: 6.5rem;
+  border-top: 2px solid var(--ink);
+  background: linear-gradient(var(--rule), var(--rule)) right var(--column) top / 1px 100% no-repeat;
+}
+
+.heading,
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--column);
+  border-bottom: 1px solid var(--rule);
+
+  > :last-child {
+    text-align: right;
+  }
+}
+
+.heading {
+  padding: 0.3rem 0;
+  font-weight: 600;
+}
+
+.result {
+  align-items: center;
+  min-height: 8.5rem;
+  transition: opacity 0.15s;
+
+  &.waiting {
+    opacity: 0.35;
+  }
+}
+
+.result .dish,
+.result .kcal {
+  color: var(--pen);
+  font-family: var(--hand);
+  line-height: 1.4;
+  animation: write 0.45s ease-out;
+}
+
+.result .dish {
+  padding-right: 1rem;
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+
+.result .kcal {
+  font-size: clamp(1.4rem, 4.5vw, 2rem);
+  animation-delay: 0.3s;
+  animation-fill-mode: backwards;
+}
+
+/* เผยตัวอักษรจากซ้ายไปขวาเหมือนกำลังเขียน */
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+.empty {
+  padding-right: 1rem;
+  color: var(--muted);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  min-height: 2.4rem;
+  padding: 0.4rem calc(var(--column) + 1rem) 0.4rem 0;
+  color: var(--muted);
+}
+
+.draw {
+  padding-block: 0.8rem;
+  font-size: 1.15rem;
+}
+
+.more {
+  margin-top: 0.9rem;
+}
+
+@media (max-width: 56rem) {
+  .desk {
+    grid-template-columns: minmax(0, 36rem);
+  }
+}
+
+@media (max-width: 30rem) {
+  .order {
+    --column: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result .dish,
+  .result .kcal {
+    animation: none;
+  }
+}

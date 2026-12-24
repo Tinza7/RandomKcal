@@ -1,1 +1,257 @@
-/* You can add global styles to this file, and also import other style files */
+/* ฟอนต์ติดตั้งมากับโปรเจ็คผ่าน npm ไม่ต้องโหลดจากเว็บอื่น */
+@import '@fontsource/ibm-plex-sans-thai-looped/thai-400.css';
+@import '@fontsource/ibm-plex-sans-thai-looped/latin-400.css';
+@import '@fontsource/ibm-plex-sans-thai-looped/thai-600.css';
+@import '@fontsource/ibm-plex-sans-thai-looped/latin-600.css';
+@import '@fontsource/sriracha/thai-400.css';
+@import '@fontsource/sriracha/latin-400.css';
+
+/* แนวคิด: ใบสั่งอาหารบนโต๊ะร้านตามสั่ง แก้สีทั้งเว็บได้ที่นี่ */
+:root {
+  --table: #c9dfd9; /* โต๊ะโฟเมก้าสีเขียวมินต์ */
+  --paper: #ffffff; /* ใบสั่งตัวจริง */
+  --copy: #fadfe2; /* สำเนาสีชมพู ใช้กับประวัติ */
+  --ink: #1b2a4a; /* ตัวพิมพ์ */
+  --muted: #52607d;
+  --pen: #1f3fb5; /* ลายมือปากกาน้ำเงิน */
+  --rule: #a9c4dc; /* เส้นบรรทัด */
+  --stool: #c3271e; /* เก้าอี้พลาสติกแดง ใช้กับปุ่มหลัก */
+  --hand: 'Sriracha', cursive;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--table);
+  color: var(--ink);
+  font:
+    400 1rem/1.65 'IBM Plex Sans Thai Looped',
+    'Leelawadee UI',
+    sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  margin-bottom: 1.25rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--pen);
+  text-underline-offset: 0.2em;
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* ---------- ปุ่ม ---------- */
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: rgb(27 42 74 / 8%);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  &.primary {
+    border-color: var(--stool);
+    background: var(--stool);
+    color: #fff;
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: #a51d15;
+    }
+  }
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- ใบสั่งอาหาร ---------- */
+.slip {
+  --tooth: 14px;
+  padding: 1.5rem 1.5rem calc(1.5rem + var(--tooth) / 2);
+  background: var(--paper);
+  /* ขอบล่างเป็นรอยฉีกฟันปลา */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
+    var(--tooth) 100%;
+
+  &.copy {
+    background: var(--copy);
+    --rule: #dba7b0;
+  }
+}
+
+.narrow {
+  max-width: 30rem;
+}
+
+/* ตารางรายการ: ชื่อเมนูซ้าย, kcal อยู่ช่องที่ใบสั่งจริงใช้ใส่ราคา */
+.orders {
+  list-style: none;
+
+  > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .dish {
+    color: var(--pen);
+    font-family: var(--hand);
+    font-size: 1.25rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  a.dish {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .kcal {
+    color: var(--pen);
+    font-family: var(--hand);
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- ฟอร์ม ---------- */
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+
+  > span:first-child {
+    font-weight: 600;
+  }
+}
+
+input:not([type='radio'], [type='checkbox']),
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid #7488a5;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+
+  &.ng-invalid.ng-touched {
+    border-color: var(--stool);
+  }
+}
+
+input[type='radio'] {
+  accent-color: var(--pen);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  border: 0;
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+  }
+}
+
+/* ---------- ข้อความ ---------- */
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--stool);
+  background: #fdeceb;
+  color: #8c1a13;
+}

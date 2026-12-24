@@ -1,0 +1,88 @@
+@if (food.isLoading()) {
+  <p>กำลังโหลด</p>
+} @else if (food.error()) {
+  <p class="error" role="alert">{{ errorMessage(food.error()) }}</p>
+  <p><a routerLink="/">กลับไปสุ่มเมนู</a></p>
+} @else if (food.value(); as f) {
+  <article class="slip">
+    <h1>{{ f.name }}</h1>
+    <p class="muted">{{ f.category.name }}</p>
+
+    @if (f.imageUrl) {
+      <img [src]="f.imageUrl" [alt]="f.name" />
+    }
+    @if (f.description) {
+      <p class="description">{{ f.description }}</p>
+    }
+
+    <ul class="orders">
+      @if (f.servingSize) {
+        <li>
+          <span>ปริมาณ</span><span>{{ f.servingSize }}</span>
+        </li>
+      }
+      @if (f.preparationTime) {
+        <li>
+          <span>เวลาเตรียม</span><span>{{ f.preparationTime }} นาที</span>
+        </li>
+      }
+      @if (f.nutrition; as n) {
+        <li>
+          <strong>พลังงาน</strong>
+          <span class="kcal">{{ n.calories | number: '1.0-0' }} kcal</span>
+        </li>
+        @if (n.protein !== null) {
+          <li>
+            <span>โปรตีน</span><span>{{ n.protein | number: '1.0-1' }} กรัม</span>
+          </li>
+        }
+        @if (n.carbohydrates !== null) {
+          <li>
+            <span>คาร์โบไฮเดรต</span><span>{{ n.carbohydrates | number: '1.0-1' }} กรัม</span>
+          </li>
+        }
+        @if (n.fat !== null) {
+          <li>
+            <span>ไขมัน</span><span>{{ n.fat | number: '1.0-1' }} กรัม</span>
+          </li>
+        }
+      } @else {
+        <li><span>พลังงาน</span><span>ไม่ระบุ</span></li>
+      }
+    </ul>
+
+    @if (f.nutrition; as n) {
+      <p class="muted source">
+        {{ methodLabels[n.calculationMethod] }} เป็นค่าประมาณ
+        @if (n.sourceName) {
+          จาก
+          @if (n.sourceUrl) {
+            <a [href]="n.sourceUrl" target="_blank" rel="noopener noreferrer">{{ n.sourceName }}</a>
+          } @else {
+            {{ n.sourceName }}
+          }
+        }
+      </p>
+    }
+
+    @if (f.ingredients.length) {
+      <h2>วัตถุดิบ</h2>
+      <ul class="orders">
+        @for (item of f.ingredients; track item.ingredientId) {
+          <li>
+            <span>{{ item.name }}</span>
+            <span>{{ item.quantity | number: '1.0-1' }} กรัม</span>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="actions">
+      <app-favorite-button [food]="f" />
+      @if (f.sourceType === 'PERSONAL') {
+        <a class="button" [routerLink]="['/my-foods', f.id, 'edit']">แก้ไขเมนู</a>
+      }
+      <a routerLink="/">สุ่มเมนูอื่น</a>
+    </div>
+  </article>
+}

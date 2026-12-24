@@ -1,0 +1,127 @@
+<h1>{{ id() ? 'แก้ไขเมนู' : 'เพิ่มเมนู' }}</h1>
+
+@if (food.error()) {
+  <p class="error" role="alert">{{ errorMessage(food.error()) }}</p>
+} @else {
+  <form class="slip fields" ngNativeValidate [formGroup]="form" (ngSubmit)="save()">
+    <label class="field">
+      <span>ชื่อเมนู</span>
+      <input formControlName="name" maxlength="100" required />
+    </label>
+
+    <label class="field">
+      <span>หมวด</span>
+      <select formControlName="categoryId" required>
+        <option value="" disabled>เลือกหมวด</option>
+        @if (categories.hasValue()) {
+          @for (category of categories.value(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        }
+      </select>
+    </label>
+
+    <div class="pair">
+      <label class="field">
+        <span>ปริมาณ (ไม่บังคับ)</span>
+        <input formControlName="servingSize" maxlength="100" placeholder="เช่น 1 จาน" />
+      </label>
+      <label class="field">
+        <span>เวลาเตรียม นาที (ไม่บังคับ)</span>
+        <input type="number" formControlName="preparationTime" min="1" max="1440" step="1" />
+      </label>
+    </div>
+
+    <label class="field">
+      <span>รายละเอียด (ไม่บังคับ)</span>
+      <textarea formControlName="description" rows="3" maxlength="1000"></textarea>
+    </label>
+
+    <label class="field">
+      <span>ลิงก์รูปภาพ (ไม่บังคับ)</span>
+      <input type="url" formControlName="imageUrl" maxlength="2000" placeholder="https://" />
+    </label>
+
+    <fieldset class="choices">
+      <legend>แคลอรี่</legend>
+      <label> <input type="radio" formControlName="calorieMode" value="none" /> ยังไม่ระบุ </label>
+      <label> <input type="radio" formControlName="calorieMode" value="manual" /> กรอกเอง </label>
+      <label>
+        <input type="radio" formControlName="calorieMode" value="ingredients" /> คำนวณจากวัตถุดิบ
+      </label>
+    </fieldset>
+
+    @switch (form.controls.calorieMode.value) {
+      @case ('none') {
+        <p class="muted">เมนูที่ไม่ระบุแคลอรี่จะไม่ถูกสุ่มเจอเมื่อกำหนด kcal ไว้</p>
+      }
+      @case ('manual') {
+        <div class="amounts">
+          <label class="field">
+            <span>พลังงาน (kcal)</span>
+            <input
+              type="number"
+              formControlName="calories"
+              min="0"
+              max="10000"
+              step="any"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>โปรตีน (กรัม)</span>
+            <input type="number" formControlName="protein" min="0" max="10000" step="any" />
+          </label>
+          <label class="field">
+            <span>คาร์บ (กรัม)</span>
+            <input type="number" formControlName="carbohydrates" min="0" max="10000" step="any" />
+          </label>
+          <label class="field">
+            <span>ไขมัน (กรัม)</span>
+            <input type="number" formControlName="fat" min="0" max="10000" step="any" />
+          </label>
+        </div>
+      }
+      @case ('ingredients') {
+        <div formArrayName="ingredients" class="ingredients">
+          @for (row of rows.controls; track row; let i = $index) {
+            <div class="ingredient" [formGroupName]="i">
+              <select formControlName="ingredientId" aria-label="วัตถุดิบ" required>
+                <option value="" disabled>เลือกวัตถุดิบ</option>
+                @if (ingredients.hasValue()) {
+                  @for (item of ingredients.value(); track item.id) {
+                    <option [value]="item.id">{{ item.name }}</option>
+                  }
+                }
+              </select>
+              <input
+                type="number"
+                formControlName="quantity"
+                aria-label="จำนวนกรัม"
+                placeholder="กรัม"
+                min="0.1"
+                max="10000"
+                step="any"
+                required
+              />
+              <button type="button" class="link" (click)="rows.removeAt(i)">ลบ</button>
+            </div>
+          }
+          <div class="actions">
+            <button type="button" class="button" (click)="addRow()">เพิ่มวัตถุดิบ</button>
+            <strong aria-live="polite">รวม {{ estimatedCalories() | number: '1.0-0' }} kcal</strong>
+          </div>
+        </div>
+      }
+    }
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button class="button primary" [disabled]="saving()">บันทึกเมนู</button>
+      <a [routerLink]="listPath">ยกเลิก</a>
+    </div>
+  </form>
+}
