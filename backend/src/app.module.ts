@@ -5,8 +5,10 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CategoryModule } from './category/category.module.js';
+import { FavoriteModule } from './favorite/favorite.module.js';
 import { FoodModule } from './food/food.module.js';
 import { NutritionModule } from './nutrition/nutrition.module.js';
+import { RandomHistoryModule } from './random-history/random-history.module.js';
 
 @Module({
   imports: [
@@ -15,6 +17,8 @@ import { NutritionModule } from './nutrition/nutrition.module.js';
     CategoryModule,
     FoodModule,
     NutritionModule,
+    FavoriteModule,
+    RandomHistoryModule,
   ],
   controllers: [AppController],
   providers: [
