@@ -73,7 +73,24 @@ async function main() {
     }
   }
 
+  await promoteAdmin();
   console.log('Seed เสร็จแล้ว');
+}
+
+// ตั้งบัญชีใน ADMIN_EMAIL (ที่สมัครผ่านหน้าเว็บแล้ว) เป็นผู้ดูแลระบบ
+async function promoteAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!email) return;
+
+  const { count } = await prisma.user.updateMany({
+    where: { email },
+    data: { role: 'ADMIN' },
+  });
+  console.log(
+    count
+      ? `ตั้ง ${email} เป็นผู้ดูแลระบบแล้ว`
+      : `ไม่พบบัญชี ${email} ให้สมัครสมาชิกก่อนแล้วรัน seed อีกครั้ง`,
+  );
 }
 
 main()

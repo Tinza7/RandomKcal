@@ -1,5 +1,6 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
+import { AdminModule } from './admin/admin.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -19,6 +20,7 @@ import { RandomHistoryModule } from './random-history/random-history.module.js';
     NutritionModule,
     FavoriteModule,
     RandomHistoryModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [
