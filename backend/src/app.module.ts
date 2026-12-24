@@ -1,13 +1,19 @@
-import { Module } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
+import { APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CategoryModule } from './category/category.module.js';
 import { FoodModule } from './food/food.module.js';
 
 @Module({
-  imports: [PrismaModule, CategoryModule, FoodModule],
+  imports: [PrismaModule, AuthModule, CategoryModule, FoodModule],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // ตรวจ input ทุกตัวที่ระบุ { schema } ก่อนถึง controller
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+  ],
 })
 export class AppModule {}
