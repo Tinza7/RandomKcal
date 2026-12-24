@@ -6,9 +6,16 @@ import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CategoryModule } from './category/category.module.js';
 import { FoodModule } from './food/food.module.js';
+import { NutritionModule } from './nutrition/nutrition.module.js';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CategoryModule, FoodModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    CategoryModule,
+    FoodModule,
+    NutritionModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,

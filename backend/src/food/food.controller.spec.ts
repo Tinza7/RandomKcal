@@ -16,11 +16,24 @@ describe('FoodController', () => {
     controller = module.get<FoodController>(FoodController);
   });
 
-  it('passes categoryId to the service', async () => {
+  it('passes the filters and the signed-in user to the service', async () => {
     const food = { id: 'f1', name: 'ผัดซีอิ๊วไก่' };
     service.findRandom.mockResolvedValue(food);
+    const query = { categoryId: 'c1', maxCalories: 500 };
+    const user = {
+      id: 'u1',
+      email: 'a@b.c',
+      displayName: 'a',
+      role: 'USER' as const,
+    };
 
-    expect(await controller.findRandom('c1')).toEqual(food);
-    expect(service.findRandom).toHaveBeenCalledWith('c1');
+    expect(await controller.findRandom(query, user)).toEqual(food);
+    expect(service.findRandom).toHaveBeenCalledWith(query, 'u1');
+  });
+
+  it('treats a missing user as a guest', async () => {
+    await controller.findRandom({});
+
+    expect(service.findRandom).toHaveBeenCalledWith({}, undefined);
   });
 });
