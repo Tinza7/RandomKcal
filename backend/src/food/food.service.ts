@@ -3,9 +3,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class FoodService {
-    constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-     async findRandom(categoryId?: string) {
+  async findRandom(categoryId?: string) {
     // Guest สุ่มได้เฉพาะ System Food = ownerUserId เป็น null
     const where = {
       isActive: true,
@@ -16,7 +16,7 @@ export class FoodService {
     const count = await this.prisma.food.count({ where });
 
     if (count === 0) {
-      throw new NotFoundException("ไม่พบเมนูที่ตรงเงื่อนไข");
+      throw new NotFoundException('ไม่พบเมนูที่ตรงเงื่อนไข');
     }
 
     const skip = Math.floor(Math.random() * count);
@@ -24,7 +24,7 @@ export class FoodService {
     return this.prisma.food.findFirst({
       where,
       skip,
-      orderBy: { id: "asc" },
+      orderBy: { id: 'asc' },
       include: { category: true },
     });
   }
